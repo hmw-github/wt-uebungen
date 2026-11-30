@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MVC demo: three dialogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500&family=Red+Hat+Mono:wght@400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <header class="band top">
+    <div class="wrap">
+      <h1>Model–View–Controller: one model, three dialogs</h1>
+      <p>Dialog A changes the data. It never touches Dialogs B and C. The controller checks the input, the model writes
+        to the database and then notifies every view that subscribed to it.</p>
+    </div>
+  </header>
+
+  <main class="band">
+    <div class="wrap">
+      <div class="grid3">
+        <section class="win" aria-label="Dialog A: edit">
+          <div class="wh"><span class="dots"><i></i><i></i><i></i></span>Dialog A: edit<span class="tag w">view +
+              input</span></div>
+          <div class="wb">
+            <label for="sel">Course</label><select id="sel"></select>
+            <label for="val">Participants</label><input id="val" type="number" min="0" max="200" step="1"
+              inputmode="numeric">
+            <div class="err" id="err" role="alert"></div>
+            <button class="primary" id="save">Save</button>
+          </div>
+        </section>
+        <section class="win" aria-label="Dialog B: table">
+          <div class="wh"><span class="dots"><i></i><i></i><i></i></span>Dialog B: table<span
+              class="tag r">read-only</span></div>
+          <div class="wb">
+            <table>
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th class="num">Participants</th>
+                </tr>
+              </thead>
+              <tbody id="tb"></tbody>
+              <tfoot>
+                <tr>
+                  <th>Total</th>
+                  <th class="num" id="tot"></th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+        <section class="win" aria-label="Dialog C: chart">
+          <div class="wh"><span class="dots"><i></i><i></i><i></i></span>Dialog C: chart<span
+              class="tag r">read-only</span></div>
+          <div class="wb" id="chart"></div>
+        </section>
+      </div>
+
+      <div class="flow" aria-label="Flow of one save">
+        <span class="step" id="s1">1 · Dialog A → controller.save()</span>
+        <span class="step" id="s2">2 · controller → model.update()</span>
+        <span class="step" id="s3">3 · model → database UPDATE</span>
+        <span class="step" id="s4">4 · model.notify() → A, B, C</span>
+      </div>
+
+      <div class="grid2">
+        <section class="win" aria-label="Database">
+          <div class="wh">Database: table courses</div>
+          <div class="wb" style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>id</th>
+                  <th>name</th>
+                  <th class="num">participants</th>
+                  <th class="num">version</th>
+                </tr>
+              </thead>
+              <tbody id="db"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="win" aria-label="Event log">
+          <div class="wh">Event log<button id="clr"
+              style="margin-left:auto;min-height:34px;font-size:14px">Clear</button></div>
+          <div class="wb log" id="log" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <div class="tools">
+        <label><input type="checkbox" id="slow" checked> Slow motion (step by step)</label>
+        <button id="bypass">Write to the database directly</button>
+        <button id="reload">Reload model from database</button>
+        <button id="reset">Reset demo</button>
+      </div>
+      <p class="note">"Write to the database directly" skips the model: the database changes, but no view hears about
+        it, so all three dialogs go stale until the model reloads. That's why every write goes through the model. Course
+        figures are sample data.</p>
+    </div>
+  </main>
+
+  <section class="band code" style="padding-top:0">
+    <div class="wrap">
+      <div class="codehead">
+        <h2>The core in TypeScript</h2><button id="copy">Copy</button>
+      </div>
+      <pre id="src">interface View { render(data: Course[], changedId?: number): void; }
+
+class Model {
+  private observers: View[] = [];
+  private data: Course[];
+  constructor(private db: Db) { this.data = db.selectAll(); }
+
+  subscribe(v: View) { this.observers.push(v); v.render(this.data); }
+
+  update(id: number, participants: number) {
+    const row = this.db.update(id, participants);           // persist
+    this.data = this.data.map(c =&gt; c.id === id ? row : c);  // update state
+    this.observers.forEach(v =&gt; v.render(this.data, id));   // notify all views
+  }
+}
+
+class Controller {
+  constructor(private model: Model) {}
+  save(id: number, raw: string) {
+    const n = Number(raw);
+    if (raw === "" || !Number.isInteger(n) || n &lt; 0 || n &gt; 200)
+      throw new Error("Enter a whole number from 0 to 200");
+    this.model.update(id, n);
+  }
+}
+
+const model = new Model(db);
+[dialogA, dialogB, dialogC].forEach(v =&gt; model.subscribe(v));
+dialogA.onSave = (id, value) =&gt; new Controller(model).save(id, value);</pre>
+    </div>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+
+</html>
