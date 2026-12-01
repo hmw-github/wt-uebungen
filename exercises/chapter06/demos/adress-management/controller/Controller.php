@@ -47,7 +47,7 @@ class Controller {
 	 * Aktion "neueAdresseAnlegen": leeres Eingabeformular anzeigen.
 	 */
 	public function neueAdresseAnlegen() {
-		$dialog = new AdresseAnlegenDialog(true); // true = neu anlegen
+		$dialog = new AdresseAnlegenDialog('anlegen');
 		$dialog->anzeigen("");
 	}
 
@@ -89,7 +89,22 @@ class Controller {
 			// Kein Radio-Button gewählt -> zurück zur Liste mit Hinweis.
 			$this->suchen("Bitte wählen Sie eine Adresse aus!");
 		} else {
-			$dialog = new AdresseAnlegenDialog(false); // false = bearbeiten
+			$dialog = new AdresseAnlegenDialog('bearbeiten');
+			$dialog->anzeigen("");
+		}
+	}
+
+	/**
+	 * Aktion "adresseKopieren": Formular mit den Daten der in der Liste
+	 * gewählten Adresse anzeigen. Das Feld "auswahl" enthält den Namen der
+	 * Adresse (Wert des gewählten Radio-Buttons).
+	 */
+	public function adresseKopieren() {
+		if (!isset($_POST['auswahl'])) {
+			// Kein Radio-Button gewählt -> zurück zur Liste mit Hinweis.
+			$this->suchen("Bitte wählen Sie eine Adresse aus!");
+		} else {
+			$dialog = new AdresseAnlegenDialog('kopieren'); // false = bearbeiten
 			$dialog->anzeigen("");
 		}
 	}
@@ -158,6 +173,9 @@ class Controller {
 				break;
 			case 'adresseBearbeiten':
 				$this->adresseBearbeiten();
+				break;
+			case 'adresseKopieren':
+				$this->adresseKopieren();
 				break;
 			case 'adresseLoeschen':
 				$this->adresseLoeschen();

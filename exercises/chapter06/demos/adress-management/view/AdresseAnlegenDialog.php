@@ -4,10 +4,12 @@ namespace view;
 /**
  * AdresseAnlegenDialog – Eingabeformular für eine Adresse (das "V" in MVC)
  *
- * Derselbe Dialog wird für zwei Fälle verwendet:
- *   - Neu anlegen ($neuAnlegen = true):  leeres Formular, Name editierbar
- *   - Bearbeiten  ($neuAnlegen = false): Formular mit vorhandenen Daten,
+ * Derselbe Dialog wird für drei Fälle verwendet:
+ *   - Neu anlegen ($modus = 'anlegen'):  leeres Formular, Name editierbar
+ *   - Bearbeiten  ($modus = 'bearbeiten'): Formular mit vorhandenen Daten,
  *     der Name ist schreibgeschützt, weil er als Schlüssel dient.
+ * 	 - Kopie editieren ($modus = 'kopieren'): Formular mit vorhandenen Daten,
+ *     der Name ist nicht schreibgeschützt, um eine neue Adresse anlegen zu können
  *
  * Je nach Fall schickt der Button "speichern" eine andere Aktion an den
  * Controller (neueAdresseSpeichern bzw. adressBearbeitungSpeichern).
@@ -16,13 +18,13 @@ class AdresseAnlegenDialog {
 	private $name = "";
 	private $plz = 0;
 	private $ort = "";
-	private $neuAnlegen;
+	private $modus;
 
 	/**
-	 * @param bool $neuAnlegen true = neue Adresse, false = bearbeiten
+	 * @param string 'anlegen', 'bearbeiten', 'kopieren'
 	 */
-	public function __construct($neuAnlegen) {
-		$this->neuAnlegen = $neuAnlegen;
+	public function __construct($modus) {
+		$this->modus = $modus;
 	}
 
 	/**
@@ -33,7 +35,7 @@ class AdresseAnlegenDialog {
 	 */
 	public function anzeigen($message) {
 		// --- 1. Vorbereitung: Titel, Aktion und Feldwerte festlegen ---
-		if ($this->neuAnlegen) {
+		if ($this->modus == 'anlegen') {
 			$titel = "Adresse anlegen";
 			$aktion = "neueAdresseSpeichern";
 			$nurLesen = "";
@@ -45,10 +47,28 @@ class AdresseAnlegenDialog {
 				$this->plz = $_POST['plzNeu'];
 				$this->ort = $_POST['ortNeu'];
 			}
-		} else {
+		} else if ($this->modus == 'bearbeiten') {
 			$titel = "Adresse bearbeiten";
 			$aktion = "adressBearbeitungSpeichern";
 			$nurLesen = "readonly"; // Name darf nicht geändert werden
+			if ($message == "") {
+				// Erster Aufruf: Daten der in der Liste gewählten Adresse
+				// über das DAO laden.
+				$auswahl = $_POST['auswahl'];
+				$adr = $_SESSION['adressenDAO']->gibAdresseZuName($auswahl);
+				$this->name = $adr->getName();
+				$this->plz = $adr->getPlz();
+				$this->ort = $adr->getOrt();
+			} else {
+				// Aufruf nach Validierungsfehler: Eingaben übernehmen.
+				$this->name = $_POST['nameNeu'];
+				$this->plz = $_POST['plzNeu'];
+				$this->ort = $_POST['ortNeu'];
+			}
+		} else if ($this->modus == 'kopieren') {
+			$titel = "Adresse bearbeiten (aus Kopie)";
+			$aktion = "neueAdresseSpeichern";
+			$nurLesen = ""; // Name darf geändert werden
 			if ($message == "") {
 				// Erster Aufruf: Daten der in der Liste gewählten Adresse
 				// über das DAO laden.

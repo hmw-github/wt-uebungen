@@ -143,6 +143,7 @@ class AdressenSuchenDialog {
 		     dann das Formular ab (siehe js/funktionen.js). -->
 		<div class="toolbar">
 			<input type="button" class="btn-primary" value="Neueintrag" onclick="behandleButton('formular', 'neueAdresseAnlegen');">
+			<input type="button" value="Kopieren" onclick="behandleButton('formular', 'adresseKopieren');">
 			<input type="button" value="Bearbeiten" onclick="behandleButton('formular', 'adresseBearbeiten');">
 			<input type="button" class="btn-danger" value="Löschen" onclick="behandleLoeschenButton('adresseLoeschen');">
 		</div>
