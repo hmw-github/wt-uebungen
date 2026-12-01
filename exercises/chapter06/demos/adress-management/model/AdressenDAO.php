@@ -1,6 +1,8 @@
 <?php
 namespace model;
 
+use Exception;
+
 /**
  * AdressenDAO – Data Access Object für Adressen (Teil des "M" in MVC)
  *
@@ -99,9 +101,12 @@ class AdressenDAO {
 
 	/**
 	 * Speichert eine neue Adresse. Gibt es bereits eine Adresse mit diesem
-	 * Namen, wird sie überschrieben (der Name ist der Schlüssel).
+	 * Namen, wird eine Exception geworfen (der Name ist der Schlüssel).
 	 */
 	public function erzeugeAdresse($adresse) {
+		if (isset($this->daten[$adresse->getName()])) {
+			throw new Exception('Der Name ist bereits vergeben!');
+		}
 		$this->daten[$adresse->getName()] = $adresse;
 	}
 
