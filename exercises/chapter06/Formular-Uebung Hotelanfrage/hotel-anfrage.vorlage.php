@@ -3,6 +3,13 @@
     date_default_timezone_set('Europe/Berlin');
 
     /**
+     * Infos zur Datumsverarbeitung:
+     * Format  von <input type="date“>: yyyy-mm-dd, z.B. "2026-12-03"
+     * Tagesdatum: $today = strtotime('today'); => UNIX-Zeitstempel
+     * Umwandlung Abreise-datum in Timestamp für Vergleich: $abreiseTS = strtotime($abreise);
+     */
+
+    /**
      * Hilfsfunktionen
      */
     

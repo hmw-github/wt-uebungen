@@ -3,6 +3,13 @@
     date_default_timezone_set('Europe/Berlin');
 
     /**
+     * Infos zur Datumsverarbeitung:
+     * Format  von <input type="date“>: yyyy-mm-dd, z.B. "2026-12-03"
+     * Tagesdatum: $today = strtotime('today'); => UNIX-Zeitstempel
+     * Umwandlung Abreise-datum in Timestamp für Vergleich: $abreiseTS = strtotime($abreise);
+     */
+
+    /**
      * Hilfsfunktionen
      */
     
@@ -42,7 +49,9 @@
      * Initialwerte
      */
     $name = $email = $ankunft = $abreise = $zimmerart = $nachricht = $personen = $datenschutz = '';
+    // enthält Fehlermeldungen aus der Validierung zu den einzelnen Feldern (key!)
     $errors      = [];
+    // Modus: Abfrage (false) oder Anzeige der Eingaben (true)
     $success     = false;
     $zimmerOptions = [
         ''        => '— bitte wählen —',
@@ -54,34 +63,34 @@
     /**
      * Verarbeitung
      */
-    if (___________________) {
+    if (isset($_POST['absenden'])) {
         // Eingaben einlesen & trimmen
-        $name        = _______________________________;
-        ______________________________________________
-        ______________________________________________
-        ______________________________________________
-        ______________________________________________
-        ______________________________________________
-        ______________________________________________
-        ______________________________________________
+        $name        = trim($_POST['name'] ?? '');
+        $email       = trim($_POST['email'] ?? ''); 
+        $ankunft     = trim($_POST['ankunft'] ?? '');
+        $abreise     = trim($_POST['abreise'] ?? '');
+        $zimmerart   = trim($_POST['zimmerart'] ?? '');
+        $nachricht   = trim($_POST['nachricht'] ?? '');
+        $personen    = trim($_POST['personen'] ?? '');
+        $datenschutz = trim($_POST['datenschutz'] ?? '');
 
         // Validierung: Name 
         if ($name === '') {
             $errors['name'] = 'Bitte geben Sie Ihren Namen ein.';
-        } ___________
-        ________________
-        ________________
+        } elseif (strlen($name) > 100) {
+            $errors['name'] = 'Der Name ist zu lang (max. 100 Zeichen).';
+        }
 
         // Validierung: E-Mail
         if ($email === '') {
-            __________________________________________________
-        } elseif (___________________________) {
-            __________________________________________________
+            $errors['email'] = 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
+        } elseif (!is_valid_email($email)) {
+            $errors['email'] = 'Die E-Mail-Adresse hat kein gültiges Format.';
         }
 
         // Validierung: Ankunft/Abreise (Datum)
         $today = strtotime('today');
-        if ($ankunft === '' || _________________________________) {
+        if ($ankunft === '' || !is_valid_date($ankunft)) {
             $errors['ankunft'] = 'Bitte geben Sie ein gültiges Ankunftsdatum (YYYY-MM-DD) ein.';
         } else {
             $tsAnkunft = strtotime($ankunft);
@@ -89,42 +98,43 @@
                 $errors['ankunft'] = 'Das Ankunftsdatum darf nicht in der Vergangenheit liegen.';
             }
         }
+        if ($abreise === '' || !is_valid_date($abreise)) {
+            $errors['abreise'] = 'Bitte geben Sie ein gültiges Abreisedatum (YYYY-MM-DD) ein.';
+        }
 
         // Abreisedatum validieren
-        _________________________________________
-        _________________________________________
-        _________________________________________
-        _________________________________________
-        _________________________________________
-        _________________________________________
-        _________________________________________
-        _________________________________________
-        _________________________________________
-        
+        if (!isset($errors['ankunft']) && !isset($errors['abreise'])) {
+            $tsAbreise = strtotime($abreise);
+            $tsAnkunft = strtotime($ankunft);
+            if ($tsAnkunft > $tsAbreise) {
+                $errors['abreise'] = 'Das Abreisedatum liegt vor dem Ankunftsdatum.';
+            }
+        }
+
         // Validierung: Personen (1–6)
         if ($personen === '') {
             $errors['personen'] = 'Bitte geben Sie die Personenanzahl an.';
-        } elseif (_________________________) {
+        } elseif (!is_valid_int($personen)) {
             $errors['personen'] = 'Bitte geben Sie eine ganze Zahl an.';
         } else {
             $anz = (int) $personen;
-            if (___________________________) {
+            if ($anz < 1 || $anz > 6) {
                 $errors['personen'] = 'Die Anzahl muss zwischen 1 und 6 liegen.';
             }
         }
 
         // Validierung: Zimmerart
-        if (____________________________________________________________________) {
+        if ($zimmerart == '') {
             $errors['zimmerart'] = 'Bitte wählen Sie eine Zimmerart aus.';
         }
 
         // Validierung: Nachricht (optional, max. 300)
-        if (______________________________________________________________) {
+        if (strlen($nachricht) > 300) {
             $errors['nachricht'] = 'Die Nachricht ist zu lang (max. 300 Zeichen).';
         }
 
         // Validierung: Datenschutz
-        if (_____________________________________) {
+        if ($datenschutz != '1') {
             $errors['datenschutz'] = 'Bitte stimmen Sie der Datenschutzerklärung zu.';
         }
 
@@ -154,19 +164,19 @@
 
         <div class="summary">
             <h2>Zusammenfassung</h2>
-            <p><strong>Name:</strong> _________________________________</p>
-            <p><strong>E-Mail:</strong> _________________________________</p>
-            <p><strong>Zeitraum:</strong> _________________________________</p>
-            <p><strong>Personen:</strong> _________________________________</p>
-            <p><strong>Zimmerart:</strong> _________________________________</p>
+            <p><strong>Name:</strong> <?=htmlspecialchars($name)?></p>
+            <p><strong>E-Mail:</strong> <?=htmlspecialchars($email)?></p>
+            <p><strong>Zeitraum:</strong> <?php echo date('d.m.Y', strtotime($ankunft))?> – <?php echo date('d.m.Y', strtotime($abreise))?></p>
+            <p><strong>Personen:</strong> <?=htmlspecialchars($personen)?></p>
+            <p><strong>Zimmerart:</strong> <?=htmlspecialchars($zimmerOptions[$zimmerart])?></p>
             <?php if ($nachricht !== '') { ?>
-                <p><strong>Nachricht:</strong> _________________________________</p>
+                <p><strong>Nachricht:</strong> <?=htmlspecialchars(remove_newlines($name))?></p>
             <?php } ?>
         </div>
 
         <div class="actions">
             <form method="post">
-                __________________________________________________
+                <button>Neue Anfrage senden</button>
             </form>
         </div>
     <?php } else { ?>
@@ -174,59 +184,62 @@
             <!-- Name -->
             <div class="field">
                 <label for="name">Name *</label>
-                <input type="text" id="name" name="name" value="______________________" maxlength="100" required>
-                ___________________________
-                ___________________________
-                ___________________________
+                <input type="text" id="name" name="name" value="<?=$name?>" maxlength="100" required>
+                <?php if (isset($errors['name'])) {
+                    echo '<p class="error">'.$errors['name'].'</p>';
+                }?>
             </div>
 
             <!-- E-Mail -->
             <div class="field">
                 <label for="email">E-Mail *</label>
                 <input type="email" id="email" name="email" value="<?php echo $email?>" required>
-                ___________________________
-                ___________________________
-                ___________________________                
+                <?php if (isset($errors['email'])) {
+                    echo '<p class="error">'.$errors['email'].'</p>';
+                }?>
             </div>
 
             <!-- Ankunft -->
             <div class="field">
                 <label for="ankunft">Ankunft *</label>
                 <input type="date" id="ankunft" name="ankunft" value="<?php echo $ankunft?>" required>
-                ___________________________
-                ___________________________
-                ___________________________
+                <?php if (isset($errors['ankunft'])) {
+                    echo '<p class="error">'.$errors['ankunft'].'</p>';
+                }?>
             </div>
 
             <!-- Abreise -->
             <div class="field">
                 <label for="abreise">Abreise *</label>
                 <input type="date" id="abreise" name="abreise" value="<?php echo $abreise?>" required>
-                ___________________________
-                ___________________________
-                ___________________________
+                <?php if (isset($errors['abreise'])) {
+                    echo '<p class="error">'.$errors['abreise'].'</p>';
+                }?>
             </div>
 
             <!-- Personen -->
             <div class="field">
                 <label for="personen">Personen (1–6) *</label>
                 <input type="number" id="personen" name="personen" min="1" max="6" value="<?php echo $personen?>" required>
-                ___________________________
-                ___________________________
-                ___________________________
+                <?php if (isset($errors['personen'])) {
+                    echo '<p class="error">'.$errors['personen'].'</p>';
+                }?>
             </div>
 
             <!-- Zimmerart -->
             <div class="field">
                 <label for="zimmerart">Zimmerart *</label>
                 <select id="zimmerart" name="zimmerart" required>
-                ___________________________
-                ___________________________
-                ___________________________
+                <?php
+                    foreach ($zimmerOptions as $key => $value) {
+                        $selected = $zimmerart == $key ? "selected" : "";
+                        echo "<option value='$key' ".$selected.">".$value."</option>";
+                    }
+                ?>
                 </select>
-                ___________________________
-                ___________________________
-                ___________________________
+                <?php if (isset($errors['zimmerart'])) {
+                    echo '<p class="error">'.$errors['zimmerart'].'</p>';
+                }?>
             </div>
 
             <!-- Nachricht -->
@@ -242,11 +255,11 @@
             <div class="field checkbox">
                 <input type="checkbox" id="datenschutz" name="datenschutz" value="1" <?php echo $datenschutz === '1' ? 'checked' : ''?>>
                 <label for="datenschutz">Ich stimme der Datenschutzerklärung zu. *</label>
+                <?php if (! empty($errors['datenschutz'])) { ?>
+                    <p class="error"><?php echo $errors['datenschutz']?></p>
+                <?php } ?>
             </div>
-            ___________________________
-            ___________________________
-            ___________________________
-
+ 
             <div class="actions">
                 <input type="submit" name="absenden" value="Anfrage absenden">
             </div>
