@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modal</title>
+    <style>
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .5);
+            display: none;
+            place-items: center;
+            z-index: 1000;
+        }
+
+        .overlay.open {
+            display: grid;
+        }
+
+        .dialog {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            max-width: 400px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Modal ohne Bootstrap</h1>
+
+    <button id="openBtn">Öffnen</button>
+
+    <div class="overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+        <div class="dialog">
+            <h2 id="mTitle">Hinweis</h2>
+            <p>Inhalt des Modals.</p>
+            <button class="close">Schließen</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('modal');
+        const openBtn = document.getElementById('openBtn');
+
+        const open = () => { 
+            modal.classList.add('open'); 
+            modal.querySelector('.close').focus(); 
+        };
+        const close = () => { 
+            modal.classList.remove('open'); 
+            openBtn.focus(); 
+        };
+
+        openBtn.addEventListener('click', open);
+        modal.querySelector('.close').addEventListener('click', close);
+        modal.addEventListener('click', e => { 
+            if (e.target === modal) close(); 
+        });
+        document.addEventListener('keydown', e => { 
+            if (e.key === 'Escape') 
+                close(); 
+        });
+    </script>
+</body>
+
+</html>
