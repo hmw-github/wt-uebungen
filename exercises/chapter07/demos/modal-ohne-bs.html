@@ -25,21 +25,70 @@
             border-radius: 8px;
             max-width: 400px;
         }
+
+        /* Native <dialog>: der Browser liefert Overlay (::backdrop), Zentrierung und Top Layer */
+        #nativeDialog {
+            border: none;
+            padding: 0; /* Padding liegt im inneren div, sonst würde ein Klick darauf als Backdrop-Klick zählen */
+            border-radius: 8px;
+            max-width: 400px;
+        }
+
+        #nativeDialog > div {
+            padding: 1.5rem;
+        }
+
+        #nativeDialog::backdrop {
+            background: rgba(0, 0, 0, .5);
+        }
     </style>
 </head>
 
 <body>
     <h1>Modal ohne Bootstrap</h1>
 
+    <p>Was ist zu tun, um ein Modal selber zu entwickeln?</p>
+
     <button id="openBtn">Öffnen</button>
+    <button id="openNativeBtn">Öffnen (natives &lt;dialog&gt;)</button>
 
     <div class="overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
         <div class="dialog">
-            <h2 id="mTitle">Hinweis</h2>
-            <p>Inhalt des Modals.</p>
+            <h2 id="mTitle">Ein Modal selber bauen</h2>
+            <ol>
+                <li><strong>HTML:</strong> Overlay mit Dialog-Box darin, dazu <code>role="dialog"</code>,
+                    <code>aria-modal</code> und <code>aria-labelledby</code>.</li>
+                <li><strong>CSS:</strong> Overlay mit <code>position: fixed; inset: 0</code>,
+                    halbtransparenter Hintergrund, hoher <code>z-index</code>, Dialog zentriert.
+                    Standardmäßig versteckt, sichtbar über eine Klasse (<code>.open</code>).</li>
+                <li><strong>JS öffnen/schließen:</strong> die Klasse <code>.open</code> setzen bzw. entfernen.</li>
+                <li><strong>Schließen auf mehreren Wegen:</strong> Button, Klick auf das Overlay, Escape-Taste.</li>
+                <li><strong>Fokus steuern:</strong> beim Öffnen in das Modal, beim Schließen zurück zum Auslöser.</li>
+            </ol>
+            <p>Noch nicht umgesetzt: Fokus im Modal halten (Tab), Scrollen der Seite sperren.
+               Vieles davon erledigt das native <code>&lt;dialog&gt;</code>-Element mit <code>showModal()</code>.</p>
             <button class="close">Schließen</button>
         </div>
     </div>
+
+    <dialog id="nativeDialog" aria-labelledby="nTitle">
+      <div>
+        <h2 id="nTitle">Natives &lt;dialog&gt;</h2>
+        <p>Mit <code>showModal()</code> erledigt der Browser selbst:</p>
+        <ul>
+            <li>Overlay über <code>::backdrop</code>, Dialog im Top Layer (kein <code>z-index</code> nötig)</li>
+            <li>Schließen mit Escape</li>
+            <li>Seite dahinter ist inaktiv, Fokus bleibt im Dialog</li>
+            <li>Fokus springt beim Schließen zurück zum Auslöser</li>
+            <li>Rolle <code>dialog</code> und modales Verhalten für Screenreader</li>
+        </ul>
+        <p>Selbst bauen muss man nur noch das Schließen per Klick auf den Hintergrund.</p>
+        <!-- method="dialog": Absenden des Formulars schließt den Dialog, ganz ohne JS -->
+        <form method="dialog">
+            <button>Schließen</button>
+        </form>
+      </div>
+    </dialog>
 
     <script>
         const modal = document.getElementById('modal');
@@ -60,8 +109,19 @@
             if (e.target === modal) close(); 
         });
         document.addEventListener('keydown', e => { 
-            if (e.key === 'Escape') 
+            if (e.key === 'Escape' && modal.classList.contains('open')) 
                 close(); 
+        });
+
+        // ---------- Natives <dialog> ----------
+        const nativeDialog = document.getElementById('nativeDialog');
+
+        document.getElementById('openNativeBtn')
+            .addEventListener('click', () => nativeDialog.showModal());
+
+        // Klick auf ::backdrop trifft das <dialog>-Element selbst, nicht seinen Inhalt
+        nativeDialog.addEventListener('click', e => {
+            if (e.target === nativeDialog) nativeDialog.close();
         });
     </script>
 </body>
