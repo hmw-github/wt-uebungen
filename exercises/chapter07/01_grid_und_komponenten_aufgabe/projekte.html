@@ -114,20 +114,38 @@
     <!-- Autor: Alex Berger -->
 
     <script>
+        // TODO 6: projektBearbeiten(cardId) meldet die cardId der Karte
+        function projektBearbeiten(cardId) {
+            alert(`Projekt mit ID ${cardId} bearbeiten...`);
+        }
+
         const projekte = [
             { titel: "Wetter-App", technologie: "JavaScript, Fetch API", jahr: 2024, link: "https://github.com/alexberger/wetter-app" },
             { titel: "Rezeptsammlung", technologie: "PHP, MySQL", jahr: 2025, link: "https://github.com/alexberger/rezeptsammlung" },
             { titel: "Portfolio-Website", technologie: "HTML, CSS, JS, PHP, REST", jahr: 2026, link: "https://github.com/alexberger/portfolio" }
         ];
 
-        // TODO 6: projektBearbeiten(cardId) meldet die cardId der Karte
-
         const projekteKoerper = document.getElementById("projekteKoerper");
 
         let index = 0;
+        let html = '';
         for (const projekt of projekte) {
             index++;
             const cardId = "card" + index;
+            const card = `<div class="col-md-6 mb-3">
+                <div class="card" data-jahr="${projekt.jahr}">
+                    <div class="card-header" id="${cardId}-titel">${projekt.titel}</div>
+                    <div class="card-body">
+                        <p class="card-text mb-1"><strong>Technologie:</strong> <span id="${cardId}-technologie">${projekt.technologie}</span></p>
+                        <p class="card-text"><strong>Jahr:</strong> <span id="${cardId}-jahr">${projekt.jahr}</span></p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="${projekt.link}" target="_blank" class="btn btn-outline-secondary btn-sm">Repository</a>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="projektBearbeiten('${cardId}')">Bearbeiten</button>
+                    </div>
+                </div>
+            </div>`;
+            html += card;
 
             // TODO 3: Spalte, Karte und Kopfzeile mit Titel (wie
             //         Beispielkarte)
@@ -137,6 +155,7 @@
             // TODO 5: Fußzeile mit Repository-Link und Bearbeiten-Button,
             //         Karte anzeigen
         }
+        projekteKoerper.innerHTML = html;
 
         const filterButton = document.getElementById("filterButton");
         filterButton.addEventListener("click", function() {

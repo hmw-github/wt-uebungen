@@ -67,7 +67,7 @@
 
     <p>
         <!-- TODO 3: großer Haupt-Button im Bootstrap-Stil -->
-        <a href="projekte.html" class="btn">Projekte ansehen</a>
+        <a href="projekte.html" class="btn btn-primary btn-lg">Projekte ansehen</a>
     </p>
 
     <div>
@@ -80,13 +80,32 @@
         <span style="color: darkblue;">REST-APIs</span>.</p>
 
     <!-- TODO 1: "Meine Stärken" zentriert mit begrenzter Breite -->
-
+    <div class="container-sm">
         <h3>Meine Stärken</h3>
 
         <!-- TODO 2: drei Stärken nebeneinander (ab 576px), sonst untereinander -->
-
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="staerke-box">
+                    <h5>Sauberer Code</h5>
+                    <p>Gut lesbarer, bla bla ...</p>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="staerke-box">
+                    <h5>Sauberer Code</h5>
+                    <p>Gut lesbarer, bla bla ...</p>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="staerke-box">
+                    <h5>Sauberer Code</h5>
+                    <p>Gut lesbarer, bla bla ...</p>
+                </div>
+            </div>
+        </div>
     <!-- Ende des Bereichs aus TODO 1 -->
-
+    </div>
     </main>
 
     <footer>
