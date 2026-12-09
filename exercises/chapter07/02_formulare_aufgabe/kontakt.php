@@ -80,31 +80,40 @@
 
         <p>Ich freue mich über Nachrichten - schreiben Sie mir gerne!</p>
 
-        <form action="kontakt-verarbeiten.php" method="post">
+        <form action="kontakt-verarbeiten.php" method="post" onSubmit="submit()">
 
             <div class="mb-3">
                 <label for="nameFeld" class="form-label">Name:</label>
                 <!-- TODO 1: Bootstrap-Stil für das Namensfeld -->
-                <input type="text" id="nameFeld" name="name" required>
+                <input class="form-control" type="text" id="nameFeld" name="name" required>
                 <!-- TODO 7: Hinweistext bei ungültigem Namen -->
+                <div class="invalid-feedback">
+                    Der Name muss mindestens 5 Zeichen lang sein!
+                </div
             </div>
 
             <div class="mb-3">
                 <label for="emailFeld" class="form-label">E-Mail:</label>
                 <!-- TODO 2: Bootstrap-Stil für das E-Mail-Feld -->
-                <input type="email" id="emailFeld" name="email" required>
+                <input class="form-control" type="email" id="emailFeld" name="email" required>
                 <!-- TODO 7: Hinweistext bei ungültiger E-Mail -->
+                <div class="invalid-feedback">
+                    Die E-Mail muss ein @ enthalten!
+                </div
             </div>
 
             <div class="mb-3">
                 <p>Bevorzugte Rückmeldung:</p>
                 <!-- TODO 3: Radiobuttons im Bootstrap-Stil nebeneinander -->
-                <input type="radio" id="rueckmeldungEmail" name="rueckmeldung" value="email">
+                <input class="form-check-input" type="radio" id="rueckmeldungEmail" name="rueckmeldung" value="email">
                 <label for="rueckmeldungEmail">E-Mail</label>
 
-                <input type="radio" id="rueckmeldungTelefon" name="rueckmeldung" value="telefon">
+                <input class="form-check-input" type="radio" id="rueckmeldungTelefon" name="rueckmeldung" value="telefon">
                 <label for="rueckmeldungTelefon">Telefon</label>
                 <!-- TODO 7: gemeinsamer Hinweistext (id="rueckmeldungFeedback") -->
+                <div class="invalid-feedback">
+                    Bitte eine Option wählen!
+                </div>
             </div>
 
             <div class="mb-3">
@@ -154,16 +163,61 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        function submit() {
+
+        }
+
         var emailFeld = document.getElementById('emailFeld');
 
         // TODO 8: E-Mail-Feld beim Verlassen grün/rot markieren ("@"
         //         enthalten?)
+        emailFeld.addEventListener('blur', () => {
+            // email lesen
+            const email = emailFeld.value.trim();
+
+            // @ enthalten?
+            emailFeld.classList.remove('is-valid', 'is-invalid');
+            if (email.indexOf("@") >= 0) {
+                emailFeld.classList.add('is-valid');
+            } else {
+                emailFeld.classList.add('is-invalid');
+            }
+        });
 
         // TODO 9: Namensfeld beim Verlassen grün/rot markieren (mind. 5
         //         Zeichen?)
+        const nameFeld = document.getElementById('nameFeld');
+        nameFeld.addEventListener('blur', () => {
+            // Name lesen
+            const name = nameFeld.value.trim();
+
+            // mind. 5 Zeichen?
+            nameFeld.classList.remove('is-valid', 'is-invalid');
+            if (name.length >= 5) {
+                nameFeld.classList.add('is-valid');
+            } else {
+                nameFeld.classList.add('is-invalid');
+            }
+        });
 
         // TODO 10: Radiobuttons beim Verlassen grün/rot markieren (einer
         //         gewählt?), gemeinsamen Hinweis nur bei Ungültigkeit zeigen
+        const handler = () => {
+            let checkedRadios = 0;
+
+            for (let radio of radios) {
+                radio.classList.remove('is-invalid');
+                if (radio.checked) {
+                    checkedRadios++;
+                }
+            }
+
+            radios.forEach(radio => radio.classList.add(checkedRadios > 0 ? 'is-valid' : 'is-invalid'));
+        }
+        const radios = document.querySelectorAll('input[name="rueckmeldung"]');
+
+        radios[0].addEventListener('blur', handler);
+        radios[1].addEventListener('blur', handler);
 
         // TODO 11: Nachrichtenfeld beim Verlassen grün/rot markieren (nicht
         //         leer?)

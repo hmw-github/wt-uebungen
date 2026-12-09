@@ -79,7 +79,45 @@
     </div>
 
     <!-- TODO 1: Dialogfenster "Projekt bearbeiten" (Titel, Technologie, Jahr; Abbrechen/Speichern) -->
-
+    <div class='modal' id='dialog'>
+        <div class='modal-dialog'>
+            <div class='modal-content'>
+                <div class='modal-header'>
+                    <h4 class='modal-title'>Projekt n/a bearbeiten</h4>
+                </div>
+                <div class='modal-body'>
+                    <div class='container'>
+                        <form>
+                            <div class='form-group row mb-3'>
+                                <label for='title' class='col-sm-3 col-form-label'>Titel</label>
+                                <div class='col-sm-9'>
+                                    <input type='text' class='form-control' id='title'>
+                                </div>
+                            </div>
+                            <div class='form-group row mb-3'>
+                                <label for='technologie' class='col-sm-3 col-form-label'>Technologie</label>
+                                <div class='col-sm-9'>
+                                    <input type='text' class='form-control' id='technologie'>
+                                </div>
+                            </div>
+                            <div class='form-group row'>
+                                <label for='jahr' class='col-sm-3 col-form-label'>Jahr</label>
+                                <div class='col-sm-9'>
+                                    <input type='number' class='form-control' id='jahr'>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class='modal-footer'>
+                    <button type='button' class='btn btn-primary btn-block'
+                        onclick='schliessen(false)'>abbrechen</button>
+                    <button type='button' class='btn btn-primary btn-block'
+                        onclick='schliessen(true)'>speichern</button>
+                </div>
+            </div>
+        </div>
+    </div>
     </main>
 
     <footer>
@@ -103,6 +141,16 @@
 
         // TODO 2: projektBearbeiten(cardId): Dialog mit den Werten dieser
         //         Karte öffnen
+        function projektBearbeiten(cardId) {
+            const titel = document.getElementById(`${cardId}-titel`).innerHTML;
+            const technologie = document.getElementById(`${cardId}-technologie`).innerHTML;
+            const jahr = document.getElementById(`${cardId}-jahr`).innerHTML;
+            
+            //alert (`card mit ${titel}, ${technologie}, ${jahr}`);
+            let myModalEl = document.getElementById('dialog')
+            let modal = bootstrap.Modal.getOrCreateInstance(myModalEl)
+            modal.show();
+        }
 
         // TODO 3: schließen(): Dialog ohne Speichern ausblenden
 
