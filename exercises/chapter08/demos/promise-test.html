@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+    <head> 
+        <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    </head>
+    <body>
+        <h3>Promise-Test - Ausgaben siehe Console...</h3>
+        <p>
+            Es werden 10 Promises erzeugt, die zufällige Ergbnisse liefern 
+            <ul>
+                <li>Ein Person-Objekt mit passendem Alter (&le; 40)</li>
+                <li>Ein Person-Objekt mit zu hohem Alter</li>
+                <li>Einen Fehler</li>
+            </ul>
+        </p>
+        <p>
+            Demonstriert wird
+            <ul>
+                <li>wie ein Promise erzeugt wird und Ergebnisse liefert</li>
+                <li>wie das Ergebnis verarbeitet wird über eine Handler-Chain</li>
+                <li>wie Fehler behandelt werden</li>
+            </ul>
+        </p>
+    </body>
+    <script>
+        /**
+         * Eigene Promise-Implementierung zu Demo-Zwecken
+         */
+         class MyPromise {
+            constructor(generateResults) {
+                this.thenHandlers = [];
+                this.catchHandler = null;
+                // Achtung: bind(this) wird benötigt, damit die resolve
+                // bzw. reject-Methode eine gültige this Referenz hat!
+                const resolve = this.resolve.bind(this);
+                const reject = this.reject.bind(this);
+                setTimeout(function() {
+                    generateResults(resolve, reject);
+                }, 50);
+            }
+            resolve(value) {
+                let index = 0;
+                let result = value;
+
+                // alle registrierten then-Handler aufrufen
+                while (index < this.thenHandlers.length) {
+                    try {
+                        result = this.thenHandlers[index++](result);
+                    } catch (error) {
+                        if (this.catchHandler)
+                            this.catchHandler(error);
+                    }
+                }
+            }
+            reject(error) {
+                if (this.catchHandler) {
+                    this.catchHandler(error);
+                }
+            }
+            then(thenCallback) {
+                // then-Handler registrieren und this zurückgeben für chaining
+                this.thenHandlers.push(thenCallback);
+                return this;
+            }
+            catch(catchCallback) {
+                this.catchHandler = catchCallback;
+            }
+        }
+
+        const gibPerson = (resolve, reject) => {
+            const n = Math.floor(Math.random(1)*100);
+
+            if (n > 50) {
+                const name = "Name" + n;
+                const alter = n-40;
+                resolve('{ "name": "' + name + '", "alter": ' + alter + ' }');
+            } else {
+                reject(new Error('Keine Daten vorhanden!'));
+            }  
+        };
+
+        // 10 Promises erzeugen und Ergebnisse behandeln
+        for (i = 0; i < 10; i++) {
+            // Hier Auswahl zwischen JS Standard-Implementierung und eigener (nur Demo!)
+            //const promise = new Promise(gibPerson);
+            const promise = new MyPromise(gibPerson);
+            promise.then((jsonText) => {
+                return JSON.parse(jsonText);
+            })
+            .then((person) => {
+                if (person.alter > 40) {
+                    throw new Error("Die Person ist zu alt: alter = " + person.alter);
+                }
+                console.log("name = " + person.name + ", alter = " + person.alter);
+            })
+            .catch((error) => {
+                console.log('Fehler: ' + error.message);
+            });
+        }
+    </script>
+</html>

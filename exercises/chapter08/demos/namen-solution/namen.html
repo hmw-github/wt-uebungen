@@ -1,0 +1,32 @@
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <script>
+        function zeigeHinweis(praefix) {
+            if (praefix.length == 0) {
+                document.getElementById("txtHint").innerHTML = "";
+            } else {
+                var xmlhttp = new XMLHttpRequest();
+                xmlhttp.onreadystatechange = function () {
+                    if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
+                        document.getElementById("txtHinweis").innerHTML = xmlhttp.responseText;
+                    }
+                };
+                xmlhttp.open("GET", "gibPraefix.php?praefix=" + praefix);
+                xmlhttp.send();
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <h3>Name-Finder</h3>
+    <p><b>Tippe einen Namen ein, ich vervollständige ihn:</b></p>
+    <form>
+        Vorname: <input type="text" onkeyup="zeigeHinweis(this.value)">
+    </form>
+    <p>Vorschläge: <span id="txtHinweis"></span></p>
+</body>
+
+</html>
