@@ -20,11 +20,25 @@
             // TODO 1: Vorschläge per Fetch bei hinweis.php (Parameter
             //         praefix) anfragen; eine Antwort mit Fehlerstatus (z.B.
             //         404/500) gilt als Fehler
-
+            //         z.B. "hinweis.php?praefix=H" (query String)
+            document.getElementById('ergebnis').textContent = '';
+            if (wert.trim().length > 0) {
+                fetch('hinweis.php?praefix=' + wert)
                 // TODO 2: Bei Erfolg den Antworttext in #ergebnis anzeigen
-
-            // TODO 3: Bei jedem Fehler (auch Netzwerkfehler) eine sichtbare
-            //         Fehlermeldung in #ergebnis anzeigen
+                .then(response => {
+                    if (response.ok) {
+                        return response.text();
+                    } else {
+                        throw 'Error: Status = ' + response.status;
+                    }
+                })
+                .then(text => {
+                    document.getElementById('ergebnis').textContent = text;
+                })
+                // TODO 3: Bei jedem Fehler (auch Netzwerkfehler) eine sichtbare
+                //         Fehlermeldung in #ergebnis anzeigen
+                .catch(err => document.getElementById('ergebnis').textContent = err);
+            }
         }
     </script>
 

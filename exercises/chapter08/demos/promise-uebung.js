@@ -27,5 +27,13 @@ const zufallszahlenGenerator = (resolve, reject) => {
 new Promise(zufallszahlenGenerator)
 .then(value => {
   console.log(`Zufallszahl: ${value}`);
+
+  // Promise für den Nachfolgeschritt erzeugen mit Funktion, die "value" liefert
+  return new Promise((resolve, reject) => resolve(value));
+})
+.then((zahl) => {
+  if (zahl % 3 == 0) {
+    console.log(`Zahl: ${zahl}`);
+  }
 })
 .catch(err => console.error(err));

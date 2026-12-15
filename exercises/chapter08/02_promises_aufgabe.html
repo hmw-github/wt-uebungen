@@ -24,9 +24,22 @@
         }
 
         // TODO 1: Zehn voneinander unabhängige Zahlen-Promises anstoßen
+        for (let i = 0; i < 10; ++i) {
+            const p = erzeugeZahlenPromise();
+            // TODO 2: Sobald ein Ergebnis eintrifft: Zahl ausgeben, falls gerade;
+            //         Fehler in der Konsole melden
+            p
+            .then((result) => {
+                const resultObj = JSON.parse(result);
 
-        // TODO 2: Sobald ein Ergebnis eintrifft: Zahl ausgeben, falls gerade;
-        //         Fehler in der Konsole melden
+                if (resultObj.number % 2 == 0) {
+                    console.log(resultObj.number)
+                } else {
+                    throw 'Zahl ungerade!';
+                }
+            })
+            .catch(err => console.error(err)); 
+        }
     </script>
 
 </body>

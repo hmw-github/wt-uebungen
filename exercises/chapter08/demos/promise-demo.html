@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-Promise</title>
+</head>
+<body>
+<script>
+
+/**
+ *  TODO: Datenquelle definieren - hier: einfach eine zufällige Zahl oder einen Fehler liefern
+ * 
+ *          resolve: wird von Promise-Klasse bereitgestellt, um Ergebnis zurückzugeben
+ *          reject:  wird von Promise-Klasse bereitgestellt, um Fehlermeldung zurückzugeben
+ */
+const datenquelle = (resolve, reject) => {
+    const z = Math.random(); // zwischen [0, 1[
+
+    // z > 0.5: z ist Ergebnis
+    // z <= 0.5: Fehler
+    if (z > 0.5) {
+        resolve(z);
+    } else {
+        reject('Fehler!');
+    }
+}
+
+// TODO: Promise auf Basis der Datenquelle erzeugen
+const promise = new Promise(datenquelle);
+
+/**
+ *  TODO: Verarbeitungsschritt und Fehlerbehandlung bei Promise registrieren
+ *          then: Funktion zur Verarbeitung registrieren
+ *          catch: Funktion zur Fehlerverarbeitung registrieren
+ */
+promise
+.then(wert => console.log(wert))
+.catch(error => console.error(error));
+</script>
+</body>
+</html>

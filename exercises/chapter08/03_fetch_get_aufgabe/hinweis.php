@@ -21,7 +21,16 @@ foreach ($technologien as $technologie) {
 }
 
 if (count($treffer) > 0) {
-    echo implode(",", $treffer);
+    //echo implode(",", $treffer);
+    $result = $treffer[0];
+
+    if (count($treffer) > 1) {
+        for ($i = 1; $i < count($treffer); ++$i) {
+            $result .= ', ' . $treffer[$i];
+        }
+    }
+
+    echo $result;
 } else {
     echo "kein Treffer!";
 }

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gästebuch MVC2-Architektur</title>
+<meta name="claude:search" content="Architekturdiagramm einer PHP-Gästebuch-Lösung mit AJAX. Zeigt, wie Front Controller, Controller, Model, View und Session beim Seitenaufruf nach dem MVC2-Muster zusammenarbeiten und wie das Browser-JavaScript per fetch eine JSON-Schnittstelle nutzt. Schwarz-weißes Kastendiagramm mit mintgrüner Hervorhebung, darunter Rollenbeschreibung und Ablaufschritte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--mint:light-dark(#b8f5d0,#123a2a);--acc:light-dark(#111,#b8f5d0);--rule:light-dark(#d9d9d9,#2c2c2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:20px}
+.lead{max-width:68ch;margin:14px 0 0;font-size:17px}
+code{font:14px/1.4 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+figure{margin:28px 0 0}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:880px;height:auto;color:var(--ink)}
+svg text{fill:currentColor;font-family:Inter,system-ui,sans-serif;font-size:12.5px}
+svg .t{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:16px}
+svg .tag{fill:var(--mute);font-size:12px}
+svg .c{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+svg .lane{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:15px}
+svg .step{font-weight:600}
+svg .h{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+svg .box{fill:var(--bg);stroke:currentColor;stroke-width:1.5}
+svg .ln{fill:none;stroke:currentColor;stroke-width:1.5}
+figcaption{color:var(--mute);font-size:15px;margin-top:12px;max-width:80ch}
+.mint{background:var(--mint)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 40px}
+.roles div{border-top:2px solid var(--ink);padding-top:12px}
+.roles h3,.notes h3{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;margin:0 0 4px}
+.roles p{margin:6px 0 18px}
+.roles .f{color:var(--mute);margin:0}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px;max-width:900px}
+ol.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+ol.steps b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:26px;line-height:1}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 40px}
+.notes div{border-top:1px solid var(--rule);padding-top:12px}
+.notes p{margin:4px 0 16px}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>Gästebuch: MVC2 beim Seitenaufruf, AJAX für die Einträge</h1>
+<p class="lead">Lösung zu Übung 5, Kapitel 8 (<code>gaestebuch/</code>). Der erste Request läuft klassisch nach MVC2 über Front Controller, Controller, Model und View. Danach holt und speichert das JavaScript die Einträge per <code>fetch</code> über <code>api.php</code>, das dasselbe Model nutzt.</p>
+
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1100 600" role="img" aria-label="Architektur des Gästebuchs: Der Browser ruft index.php auf, der Controller erzeugt Model und View, die View liefert HTML mit JavaScript. Danach sendet das JavaScript fetch-Requests an api.php, das über das Model die Session liest und schreibt und JSON zurückgibt.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+</defs>
+
+<!-- Lanes -->
+<text class="lane" x="20" y="28">Browser (Client)</text>
+<rect x="16" y="40" width="290" height="540" rx="14" fill="none" stroke="var(--rule)" stroke-width="1.5"/>
+<text class="lane" x="334" y="28">Webserver (PHP, eine Session pro Besucher)</text>
+<rect x="330" y="40" width="754" height="540" rx="14" fill="none" stroke="var(--rule)" stroke-width="1.5"/>
+
+<!-- Bands -->
+<rect x="346" y="46" width="530" height="260" rx="10" fill="var(--mint)"/>
+<text class="step" x="866" y="294" text-anchor="end">MVC2: Seitenaufruf ①–②</text>
+<rect x="346" y="450" width="530" height="118" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 5"/>
+<text class="step" x="866" y="556" text-anchor="end">AJAX-Schnittstelle ③–④</text>
+
+<!-- Browser boxes -->
+<rect class="box" x="36" y="80" width="250" height="150" rx="8"/>
+<text class="tag" x="52" y="102">Dargestellte Seite (DOM)</text>
+<text class="t" x="52" y="126">Gästebuch-Seite</text>
+<text class="c" x="52" y="156">#gbNachrichtFeld</text>
+<text class="c" x="52" y="176">&lt;button&gt;Eintragen</text>
+<text class="c" x="52" y="196">&lt;ul id="liste"&gt;</text>
+
+<rect class="box" x="36" y="380" width="250" height="170" rx="8"/>
+<text class="tag" x="52" y="402">Von der View mitgeliefert</text>
+<text class="t" x="52" y="426">JavaScript</text>
+<text class="c" x="52" y="456">onLoad()</text>
+<text class="c" x="52" y="476">addGaestebuchEintrag()</text>
+<text class="c" x="52" y="496">fillList(entries)</text>
+<text class="c" x="52" y="526">fetch("api.php")</text>
+
+<!-- Server boxes -->
+<rect class="box" x="370" y="80" width="200" height="72" rx="8"/>
+<text class="tag" x="386" y="100">Front Controller</text>
+<text class="t" x="386" y="122">index.php</text>
+<text class="c" x="386" y="142">session_start()</text>
+
+<rect class="box" x="370" y="196" width="200" height="90" rx="8"/>
+<text class="tag" x="386" y="216">Controller</text>
+<text class="t" x="386" y="238">Controller.php</text>
+<text class="c" x="386" y="262">verarbeiteAnfrage()</text>
+
+<rect class="box" x="650" y="80" width="200" height="90" rx="8"/>
+<text class="tag" x="666" y="100">View</text>
+<text class="t" x="666" y="122">GaestebuchView.php</text>
+<text class="c" x="666" y="148">render(): HTML + JS</text>
+
+<rect class="box" x="650" y="330" width="200" height="100" rx="8" stroke-width="2.5"/>
+<text class="tag" x="666" y="350">Model (von beiden genutzt)</text>
+<text class="t" x="666" y="372">Gaestebuch.php</text>
+<text class="c" x="666" y="396">hinzufuegen($text)</text>
+<text class="c" x="666" y="416">alleEintraege()</text>
+
+<rect class="box" x="920" y="340" width="150" height="80" rx="8"/>
+<text class="tag" x="936" y="360">Speicher</text>
+<text class="t" x="936" y="382">$_SESSION</text>
+<text class="c" x="936" y="404">[gaestebuch…]</text>
+
+<rect class="box" x="370" y="466" width="200" height="90" rx="8"/>
+<text class="tag" x="386" y="486">Controller für JSON</text>
+<text class="t" x="386" y="508">api.php</text>
+<text class="c" x="386" y="532">action: list | save</text>
+
+<!-- ① GET -->
+<line class="ln" x1="286" y1="110" x2="368" y2="110" marker-end="url(#ah)"/>
+<text class="step h" x="327" y="102" text-anchor="middle">① GET</text>
+<!-- index -> controller -->
+<line class="ln" x1="470" y1="152" x2="470" y2="194" marker-end="url(#ah)"/>
+<text x="480" y="178">new Controller()</text>
+<!-- controller -> view -->
+<path class="ln" d="M570 228H612V135H648" marker-end="url(#ah)"/>
+<text x="620" y="196">new GaestebuchView($gb)</text>
+<text x="620" y="212">-&gt;render()</text>
+<!-- controller -> model -->
+<path class="ln" d="M520 286V380H648" marker-end="url(#ah)"/>
+<text x="530" y="372">new Gaestebuch()</text>
+<!-- ② view -> browser -->
+<path class="ln" d="M750 80V66H230V78" marker-end="url(#ah)"/>
+<text class="step" x="600" y="61" text-anchor="middle">② HTML-Seite inkl. JavaScript</text>
+
+<!-- browser internal -->
+<line class="ln" x1="100" y1="230" x2="100" y2="378" marker-end="url(#ah)"/>
+<text x="92" y="300" text-anchor="end">load,</text>
+<text x="92" y="316" text-anchor="end">Klick</text>
+<line class="ln" x1="200" y1="380" x2="200" y2="232" marker-end="url(#ah)"/>
+<text x="208" y="300">fillList()</text>
+<text x="208" y="316">→ #liste</text>
+
+<!-- ③ fetch -->
+<line class="ln" x1="286" y1="492" x2="368" y2="492" marker-end="url(#ah)"/>
+<text class="step h" x="327" y="484" text-anchor="middle">③ POST</text>
+<!-- ④ JSON -->
+<line class="ln" x1="370" y1="530" x2="288" y2="530" marker-end="url(#ah)"/>
+<text class="step h" x="327" y="548" text-anchor="middle">④ JSON</text>
+<!-- api -> model -->
+<path class="ln" d="M570 500H612V412H648" marker-end="url(#ah)"/>
+<text x="620" y="472">hinzufuegen()</text>
+<text x="620" y="488">alleEintraege()</text>
+<!-- model <-> session -->
+<line class="ln" x1="852" y1="380" x2="918" y2="380" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text x="885" y="370" text-anchor="middle">liest</text>
+<text x="885" y="400" text-anchor="middle">schreibt</text>
+</svg>
+</div>
+<figcaption>Mint hinterlegt: der MVC2-Ablauf eines Seitenaufrufs. Gestrichelt: die AJAX-Schnittstelle, die ohne Controller-Klasse direkt auf das Model zugreift. Beide Wege teilen sich dasselbe Model und damit dieselben Daten in der Session.</figcaption>
+</figure>
+</div>
+</header>
+
+<section class="band mint">
+<div class="wrap">
+<h2>Wer macht was im MVC2-Muster</h2>
+<div class="roles">
+<div>
+<h3>Controller</h3>
+<p class="f"><code>index.php</code> → <code>Controller.php</code></p>
+<p>Nimmt den Request entgegen: <code>index.php</code> lädt per Autoloader die Klassen, startet die Session und übergibt an <code>verarbeiteAnfrage()</code>. Der Controller erzeugt das Model, verarbeitet ein eventuelles POST-Feld und wählt die View aus.</p>
+</div>
+<div>
+<h3>Model</h3>
+<p class="f"><code>Gaestebuch.php</code></p>
+<p>Kapselt die Daten und Regeln: legt das Array in <code>$_SESSION</code> an, versieht neue Einträge mit Zeitstempel und maskiert sie mit <code>htmlspecialchars</code>. Weiß nichts von HTML-Seiten oder JSON.</p>
+</div>
+<div>
+<h3>View</h3>
+<p class="f"><code>GaestebuchView.php</code></p>
+<p>Erzeugt die Antwort: <code>render()</code> gibt die komplette HTML-Seite samt Formularfeld, leerer Liste und JavaScript aus. Bekommt das Model im Konstruktor, die Liste selbst füllt aber erst das JavaScript.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Ablauf eines Besuchs</h2>
+<ol class="steps">
+<li><b>①</b><span>Der Browser fordert <code>gaestebuch/index.php</code> an. Der Front Controller startet die Session und ruft <code>Controller::verarbeiteAnfrage()</code> auf, der <code>new Gaestebuch()</code> und <code>new GaestebuchView($gaestebuch)</code> erzeugt.</span></li>
+<li><b>②</b><span><code>render()</code> liefert die HTML-Seite mit eingebettetem JavaScript. Bis hierhin ist das reines MVC2: ein Request, serverseitig in Controller, Model und View aufgeteilt.</span></li>
+<li><b>③</b><span>Beim <code>load</code>-Event sendet <code>onLoad()</code> <code>{"action":"list"}</code>, ein Klick auf „Eintragen“ sendet <code>{"action":"save","message":…}</code> per <code>fetch</code> als JSON-POST an <code>api.php</code>. Dort ruft der Code <code>hinzufuegen()</code> und <code>alleEintraege()</code> auf dem Model auf.</span></li>
+<li><b>④</b><span><code>api.php</code> antwortet mit <code>{"entries":[…]}</code>. <code>fillList()</code> baut daraus die <code>&lt;li&gt;</code>-Elemente in <code>#liste</code> neu auf, ohne dass die Seite neu lädt.</span></li>
+</ol>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Diskussionspunkte</h2>
+<div class="notes">
+<div>
+<h3>Zwei Controller</h3>
+<p><code>api.php</code> ist faktisch ein zweiter Controller, der die Klasse <code>Controller</code> umgeht. Die JSON-Ausgabe übernimmt dabei die Rolle der View.</p>
+</div>
+<div>
+<h3>Toter POST-Zweig</h3>
+<p>Die View enthält kein Formular mit <code>name="gbnachricht"</code> mehr. Der Zweig <code>if (isset($_POST['gbnachricht']))</code> im Controller wird in dieser Version nie ausgeführt.</p>
+</div>
+<div>
+<h3>Model in der View ungenutzt</h3>
+<p><code>GaestebuchView</code> speichert das Model, liest es aber nicht. Die Einträge kommen erst über ③–④ auf die Seite.</p>
+</div>
+<div>
+<h3>Doppelte Maskierung</h3>
+<p>Das Model speichert <code>htmlspecialchars($text)</code>, das JavaScript setzt den Text per <code>textContent</code>. Aus „Tom &amp; Jerry“ wird so sichtbar „Tom &amp;amp; Jerry“. Maskiert werden sollte erst bei der Ausgabe.</p>
+</div>
+</div>
+</div>
+</section>
+
+</body>
+</html>
