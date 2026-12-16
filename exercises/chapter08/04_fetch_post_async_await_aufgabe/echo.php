@@ -16,6 +16,13 @@
             Werten.
 */
 
-// TODO 1: gesendete JSON-Daten als PHP-Array bereitstellen
+// TODO 1: gesendete JSON-Daten als PHP-Array bereitstellen  
+// JSON string => stdClass Objekt oder PHP-Array umwandeln
+// hier: PHP-Array 
+// {"status":"ok","titel":"...","jahr":...} => [ "status" => "ok", "titel" => "...", "jahr" => "..." ]
+$body = file_get_contents("php://input");
+$projektIdeeArray = json_decode($body, true);
 
 // TODO 2: als JSON gekennzeichnete Bestätigung zurückgeben
+header('Content-Type: application/json');
+echo json_encode($projektIdeeArray);

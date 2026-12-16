@@ -49,10 +49,34 @@
     <script>
         // TODO 1: sende(): Titel und Jahr als JSON per POST an echo.php
         //         schicken
+        async function sende() {
+            const data = {
+                titel: document.getElementById('titelFeld').value,
+                jahr: document.getElementById('jahrFeld').value
+            };
 
-            // TODO 2: Bestätigung des Servers in #ergebnis anzeigen
-
-            // TODO 3: bei Fehlern verständliche Meldung in #ergebnis anzeigen
+            try {
+                const response = await fetch('echo.php', {
+                    method: 'POST', // HTTP method
+                    headers: {
+                        'Content-Type': 'application/json', // JSON data is being sent
+                    },
+                    body: JSON.stringify(data), // Convert the data to a JSON string
+                });
+                // Check for HTTP errors
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                // Parse the JSON response
+               const result = await response.json();
+               // TODO 2: Bestätigung des Servers in #ergebnis anzeigen
+                document.getElementById('ergebnis').textContent = 
+                    `Gespeichert: ${result.titel} (${result.jahr}), Status: ${result.status}`;
+            } catch (error) {
+                // TODO 3: bei Fehlern verständliche Meldung in #ergebnis anzeigen
+                document.getElementById('ergebnis').textContent = error.message;
+            }
+        }
     </script>
 
 </body>

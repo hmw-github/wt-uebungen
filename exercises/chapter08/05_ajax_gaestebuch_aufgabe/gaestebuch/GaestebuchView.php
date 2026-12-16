@@ -113,17 +113,46 @@ class GaestebuchView
                     }
                 }
 
+                async function sende(action, message='') {
+                    const data = {
+                        action: document.getElementById('titelFeld').value,
+                        message: message
+                    };
+
+                    try {
+                        const response = await fetch('api.php', {
+                            method: 'POST', // HTTP method
+                            headers: {
+                                'Content-Type': 'application/json', // JSON data is being sent
+                            },
+                            body: JSON.stringify(data), // Convert the data to a JSON string
+                        });
+                        // Check for HTTP errors
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! Status: ${response.status}`);
+                        }
+                        // Parse the JSON response
+                    const result = await response.json();
+                    return result; // string-Array mit Gästebucheinträgen
+                    } catch (error) {
+                        return "Fehler bei der Kommunikation mit Server";
+                    }
+                }
+
+
                 // TODO 1: onLoad(): beim Laden der Seite bisherige Einträge
                 //         holen und anzeigen
                 function onLoad() {
-
+                    const eintraege = sende('list');
+                    fillList(eintraege);
                 }
 
                 // TODO 2: addGaestebuchEintrag(): neuen Eintrag speichern,
                 //         Liste ohne Neuladen aktualisieren; bei leerem Feld
                 //         nur eine Meldung
                 function addGaestebuchEintrag() {
-
+                    const eintraege = sende('save', document.getElementById('gbNachrichtFeld'));
+                    fillList(eintraege);
                 }
 
                 window.addEventListener("load", onLoad);

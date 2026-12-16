@@ -1,0 +1,9 @@
+### Teste den Server
+POST http://localhost:8008/04_fetch_post_async_await_aufgabe/echo.php
+Content-Type: application/json
+
+{
+    "status": "ok",
+    "titel": "Testidee",
+    "jahr": 2026
+}

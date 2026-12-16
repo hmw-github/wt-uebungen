@@ -33,10 +33,16 @@ session_start();
 
 $gaestebuch = new Gaestebuch();
 
-$daten = json_decode(file_get_contents("php://input"), true);
+$daten = json_decode(file_get_contents("php://input"), true); // in PHP-Array umwandeln
 $action = $daten['action'] ?? '';
 
 // TODO 1: bei "save" nicht leere Nachricht ins Gästebuch übernehmen, sonst
 //         nichts ändern
+// {"action": "save", "message": "..."}
+if ($action == 'save' && !empty(trim($daten['message']))) {
+  $gaestebuch->hinzufuegen($daten['message']);
+} 
 
 // TODO 2: alle aktuellen Einträge als JSON ({"entries": [...]}) zurückgeben
+header('Content-type: application/json');
+echo $gaestebuch->alleEintraege();
