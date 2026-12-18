@@ -1,0 +1,24 @@
+@URL = https://online-lectures-cs.thi.de/chat/
+@COLLECTION=b7373d32-220e-4944-a3f1-3dda5430a013
+@TOKEN_TOM=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoiVG9tIiwiaWF0IjoxNzk3NDUxNjEwfQ.jAqB8csjimHLG88keFdbEdsDJ7wUWJuiHF9mzorIcZ4
+
+
+### get users
+GET {{URL}}{{COLLECTION}}/user
+Authorization: Bearer {{TOKEN_TOM}}
+
+### login as Tom
+POST {{URL}}{{COLLECTION}}/login
+Content-Type: application/json
+
+{
+  "username": "Tom", 
+  "password": "12345678"
+}
+
+### store token
+@LOGIN_TOKEN = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoiVG9tIiwiaWF0IjoxNzk3NDUxODg1fQ.6r7EEoYK0To7J7WjQbyNcEQvTOcc1tmEFzT8q4wR36E
+
+### get friends
+GET {{URL}}{{COLLECTION}}/friend
+Authorization: Bearer {{LOGIN_TOKEN}}
